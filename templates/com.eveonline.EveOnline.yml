@@ -128,6 +128,18 @@ modules:
         url: https://github.com/GloriousEggroll/proton-ge-custom/releases/download/GE-Proton11-19/GE-Proton11-19-x86_64.tar.gz
         sha256: 84f8a906b3bf0597489050ddc709f205ba13668debeb412e26c921675b877f9f
 
+  # Freedesktop 26.08 no longer ships the Python GObject bindings.
+  # The EVE D-Bus controller uses Gio and GLib, but not Cairo.
+  - name: pygobject
+    buildsystem: meson
+    config-opts:
+      - -Dpycairo=disabled
+      - -Dtests=false
+    sources:
+      - type: archive
+        url: https://files.pythonhosted.org/packages/65/1e/d590f82e14db75945b03f6b63e0f19662e0340babd8f574fdb1bb5a015e2/pygobject-3.58.1.tar.gz
+        sha256: 4c80598ade17fbaa7798e01a25d0bf29ce109740786026a074c5c62bb3e79d23
+
   # --- umu ---
   - name: umu-run
     buildsystem: simple
