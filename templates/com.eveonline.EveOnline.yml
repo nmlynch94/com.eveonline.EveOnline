@@ -118,15 +118,15 @@ modules:
     buildsystem: simple
     build-commands:
       - mkdir proton
-      - tar xf protonge.tar.xz -C proton --strip-components 1 
+      - tar xf protonge.tar.gz -C proton --strip-components 1 
       - install --directory /app/opt
       - chmod 755 -R proton
       - mv proton /app/opt/proton
     sources:
       - type: file
-        dest-filename: protonge.tar.xz
-        url: https://github.com/GloriousEggroll/proton-ge-custom/releases/download/GE-Proton10-25/GE-Proton10-25.tar.gz
-        sha512: 1e2804cd15d50fa470cbcb9112ede1f0d9fc08b40043ebac1b35f81a9e4c588e2cc62df53dbe3beee426771c5b0f293ece76c8a65c7da54476ada8a70e1d7b52
+        dest-filename: protonge.tar.gz
+        url: https://github.com/GloriousEggroll/proton-ge-custom/releases/download/GE-Proton11-19/GE-Proton11-19-x86_64.tar.gz
+        sha256: 84f8a906b3bf0597489050ddc709f205ba13668debeb412e26c921675b877f9f
 
   # --- umu ---
   - name: umu-run
