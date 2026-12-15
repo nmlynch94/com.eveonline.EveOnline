@@ -10,12 +10,17 @@ if [[ ! -d "$WINEPREFIX/drive_c" || ! -d "$UMU_PROTON_DIR" ]]; then
   exit 1
 fi
 
-if [[ ! -x "$UMU_PROTON_DIR/files/bin/wine64" ]]; then
-  echo "EVE-O Preview: bundled Proton wine64 executable not found." >&2
+# Proton 11 uses a unified Wine loader; older Proton versions have wine64.
+wine="$UMU_PROTON_DIR/files/bin/wine64"
+if [[ ! -x "$wine" ]]; then
+  wine="$UMU_PROTON_DIR/files/bin/wine"
+fi
+if [[ ! -x "$wine" ]]; then
+  echo "EVE-O Preview: bundled Proton wine/wine64 executable not found." >&2
   exit 1
 fi
 
 cp /app/eve-o-preview.exe "$WINEPREFIX/eve-o-preview.exe"
 
 # Running this using the full umu-run command causes eve-o to regularly hang
-exec "$UMU_PROTON_DIR/files/bin/wine64" "$WINEPREFIX/eve-o-preview.exe"
+exec "$wine" "$WINEPREFIX/eve-o-preview.exe"
