@@ -35,10 +35,7 @@ finish-args:
   - --filesystem=xdg-data/icons:create
   - --filesystem=xdg-run/app/com.discordapp.Discord
   - --filesystem=xdg-run/discord-ipc-0
-   # allow the app to own and talk to its controller name
-  - --own-name=com.eveonline.EveController
-  - --talk-name=com.eveonline.EveController
-  - --socket=session-bus
+  # The controller uses the default, app-scoped filtered session bus.
 
 add-extensions:
   org.freedesktop.Platform.Compat.i386:
@@ -163,6 +160,7 @@ modules:
         buildsystem: simple
         build-commands:
           - mkdir -p /app/bin
+          - install eve-o-run-internal /app/bin/eve-o-run-internal
           - install eve-o-run /app/bin/eve-o-run
           - install -Dm644 com.eveonline.EveOnline.eveo.desktop /app/share/applications/com.eveonline.EveOnline.eveo.desktop
           - install -Dm644 com.eveonline.EveOnline.eveo.metainfo.xml /app/share/metainfo/com.eveonline.EveOnline.eveo.metainfo.xml
@@ -170,6 +168,9 @@ modules:
         sources:
           - type: file
             path: scripts/eve-o-run.sh
+            dest-filename: eve-o-run-internal
+          - type: file
+            path: scripts/eve-o-wrapper.sh
             dest-filename: eve-o-run
           - type: file
             path: com.eveonline.EveOnline.eveo.desktop

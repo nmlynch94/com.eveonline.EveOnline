@@ -25,7 +25,7 @@ This project offers a couple advantages over Steam. If these are not appealing t
 ```
 curl -fSsL https://raw.githubusercontent.com/nmlynch94/com.eveonline.EveOnline/refs/heads/main/install-eve-online-repo.sh | bash
 ```
-Now, you should have an icon in your application menu for both Eve-Online and Eve-O-Preview. Make sure you always launch Eve Online first.
+Now, you should have an icon in your application menu for both Eve-Online and Eve-O-Preview. Launch Eve Online first to initialize the Wine prefix and Proton. Both shortcuts use the same persistent Flatpak controller, so reopening either application routes the launch into the existing sandbox.
 
 You can also launch them from the cli:
 ```
