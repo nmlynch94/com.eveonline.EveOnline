@@ -32,8 +32,8 @@ jobs:
             elfutils \
             rsync \
             imagemagick \
-            p7zip \
-            p7zip-rar
+            7zip \
+            7zip-rar
       - name: Build the flatpak
         env:
           GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
