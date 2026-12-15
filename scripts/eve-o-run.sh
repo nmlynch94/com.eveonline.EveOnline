@@ -23,4 +23,5 @@ fi
 cp /app/eve-o-preview.exe "$WINEPREFIX/eve-o-preview.exe"
 
 # Running this using the full umu-run command causes eve-o to regularly hang
+printf 'EVE-O Preview: starting with Proton loader %s\n' "${wine##*/}"
 exec "$wine" "$WINEPREFIX/eve-o-preview.exe"

@@ -207,10 +207,14 @@ modules:
         build-commands:
           - mkdir -p /app/bin
           - install eve-controller /app/bin/eve-controller
+          - install eve-collect-logs /app/bin/eve-collect-logs
         sources:
           - type: file
             dest-filename: eve-controller
             path: scripts/eve-controller.py
+          - type: file
+            dest-filename: eve-collect-logs
+            path: scripts/collect-logs.sh
       - name: wrapper-script
         buildsystem: simple
         build-commands:
