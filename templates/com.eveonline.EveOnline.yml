@@ -1,9 +1,9 @@
 id: com.eveonline.EveOnline
 runtime: org.freedesktop.Platform
-runtime-version: &runtime-version "24.08"
+runtime-version: &runtime-version "26.08"
 x-gl-version: &gl-version "1.4"
-x-gl-versions: &gl-versions 24.08;24.08-extra;1.4
-x-gl-merge-dirs: &gl-merge-dirs vulkan/icd.d;glvnd/egl_vendor.d;OpenCL/vendors;lib/dri;lib/d3d;vulkan/explicit_layer.d;vulkan/implicit_layer.d
+x-gl-versions: &gl-versions 26.08;26.08-extra;1.4
+x-gl-merge-dirs: &gl-merge-dirs vulkan/icd.d;glvnd/egl_vendor.d;egl/egl_external_platform.d;OpenCL/vendors;lib/dri;lib/d3d;lib/gbm;vulkan/explicit_layer.d;vulkan/implicit_layer.d;vdpau
 sdk: org.freedesktop.Sdk
 command: eve-wrapper
 separate-locales: false
@@ -35,19 +35,16 @@ finish-args:
   - --filesystem=xdg-data/icons:create
   - --filesystem=xdg-run/app/com.discordapp.Discord
   - --filesystem=xdg-run/discord-ipc-0
-   # allow the app to own and talk to its controller name
-  - --own-name=com.eveonline.EveController
-  - --talk-name=com.eveonline.EveController
-  - --socket=session-bus
+  # The controller uses the default, app-scoped filtered session bus.
 
 add-extensions:
   org.freedesktop.Platform.Compat.i386:
     directory: lib/i386-linux-gnu
-    version: "46"
+    version: *runtime-version
 
   org.freedesktop.Platform.Compat.i386.Debug:
     directory: lib/debug/lib/i386-linux-gnu
-    version: "46"
+    version: *runtime-version
     no-autodownload: true
 
   org.freedesktop.Platform.GL32:
@@ -114,30 +111,31 @@ modules:
           /app/lib/i386-linux-gnu
           /lib64
 
-  # These are needed for window management inside gamescope
-  - name: python-flit-core # needed by idna
-    buildsystem: simple
-    build-commands:
-      - pip3 install --no-index --no-build-isolation --prefix="${FLATPAK_DEST}" .
-    cleanup: ["*"]
-    sources:
-      - type: archive
-        url: https://files.pythonhosted.org/packages/c4/e6/c1ac50fe3eebb38a155155711e6e864e254ce4b6e17fe2429b4c4d5b9e80/flit_core-3.9.0.tar.gz
-        sha256: 72ad266176c4a3fcfab5f2930d76896059851240570ce9a98733b658cb786eba
-
   - name: proton-ge
     buildsystem: simple
     build-commands:
       - mkdir proton
-      - tar xf protonge.tar.xz -C proton --strip-components 1 
+      - tar xf protonge.tar.gz -C proton --strip-components 1 
       - install --directory /app/opt
       - chmod 755 -R proton
       - mv proton /app/opt/proton
     sources:
       - type: file
-        dest-filename: protonge.tar.xz
-        url: https://github.com/GloriousEggroll/proton-ge-custom/releases/download/GE-Proton10-25/GE-Proton10-25.tar.gz
-        sha512: 1e2804cd15d50fa470cbcb9112ede1f0d9fc08b40043ebac1b35f81a9e4c588e2cc62df53dbe3beee426771c5b0f293ece76c8a65c7da54476ada8a70e1d7b52
+        dest-filename: protonge.tar.gz
+        url: https://github.com/GloriousEggroll/proton-ge-custom/releases/download/GE-Proton11-19/GE-Proton11-19-x86_64.tar.gz
+        sha256: 84f8a906b3bf0597489050ddc709f205ba13668debeb412e26c921675b877f9f
+
+  # Freedesktop 26.08 no longer ships the Python GObject bindings.
+  # The EVE D-Bus controller uses Gio and GLib, but not Cairo.
+  - name: pygobject
+    buildsystem: meson
+    config-opts:
+      - -Dpycairo=disabled
+      - -Dtests=false
+    sources:
+      - type: archive
+        url: https://files.pythonhosted.org/packages/65/1e/d590f82e14db75945b03f6b63e0f19662e0340babd8f574fdb1bb5a015e2/pygobject-3.58.1.tar.gz
+        sha256: 4c80598ade17fbaa7798e01a25d0bf29ce109740786026a074c5c62bb3e79d23
 
   # --- umu ---
   - name: umu-run
@@ -162,6 +160,7 @@ modules:
         buildsystem: simple
         build-commands:
           - mkdir -p /app/bin
+          - install eve-o-run-internal /app/bin/eve-o-run-internal
           - install eve-o-run /app/bin/eve-o-run
           - install -Dm644 com.eveonline.EveOnline.eveo.desktop /app/share/applications/com.eveonline.EveOnline.eveo.desktop
           - install -Dm644 com.eveonline.EveOnline.eveo.metainfo.xml /app/share/metainfo/com.eveonline.EveOnline.eveo.metainfo.xml
@@ -169,6 +168,9 @@ modules:
         sources:
           - type: file
             path: scripts/eve-o-run.sh
+            dest-filename: eve-o-run-internal
+          - type: file
+            path: scripts/eve-o-wrapper.sh
             dest-filename: eve-o-run
           - type: file
             path: com.eveonline.EveOnline.eveo.desktop
@@ -205,10 +207,14 @@ modules:
         build-commands:
           - mkdir -p /app/bin
           - install eve-controller /app/bin/eve-controller
+          - install eve-collect-logs /app/bin/eve-collect-logs
         sources:
           - type: file
             dest-filename: eve-controller
             path: scripts/eve-controller.py
+          - type: file
+            dest-filename: eve-collect-logs
+            path: scripts/collect-logs.sh
       - name: wrapper-script
         buildsystem: simple
         build-commands:

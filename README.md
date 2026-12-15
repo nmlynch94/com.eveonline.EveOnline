@@ -25,12 +25,37 @@ This project offers a couple advantages over Steam. If these are not appealing t
 ```
 curl -fSsL https://raw.githubusercontent.com/nmlynch94/com.eveonline.EveOnline/refs/heads/main/install-eve-online-repo.sh | bash
 ```
-Now, you should have an icon in your application menu for both Eve-Online and Eve-O-Preview. Make sure you always launch Eve Online first.
+Now, you should have an icon in your application menu for both Eve-Online and Eve-O-Preview. Launch Eve Online first to initialize the Wine prefix and Proton. Both shortcuts use the same persistent Flatpak controller, so reopening either application routes the launch into the existing sandbox.
 
 You can also launch them from the cli:
 ```
 flatpak run com.eveonline.EveOnline
 flatpak run --command=eve-o-run com.eveonline.EveOnline
 ```
+
+## Troubleshooting and logs
+
+The controller captures its lifecycle events, the EVE launcher/UMU output, and
+EVE-O Preview stdout and stderr in rotating log files under
+`~/.var/app/com.eveonline.EveOnline/data/logs/`. Each log is limited to 2 MiB
+with three backups. Startup/forwarding errors are in `controller-startup.log`.
+
+Watch the controller and preview logs during a relaunch:
+
+```bash
+tail -F ~/.var/app/com.eveonline.EveOnline/data/logs/{controller,eve-o-preview}.log
+```
+
+Collect the logs and basic version information into a compressed archive:
+
+```bash
+flatpak run --command=eve-collect-logs com.eveonline.EveOnline
+```
+
+The command prints the archive path (in the app's data directory). It includes
+only the application logs and basic diagnostic metadata, not the Wine prefix or
+game files. EVE login URIs and common token parameters are redacted on a
+best-effort basis; review the archive for personal or authentication information
+before posting it.
 
 if you find this project useful, feel free to donate ISK to Mantis T Oboggan IGN.
