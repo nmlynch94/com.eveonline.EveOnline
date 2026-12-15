@@ -29,6 +29,7 @@ jobs:
             icoutils \
             flatpak \
             flatpak-builder \
+            libarchive-tools \
             elfutils \
             rsync \
             imagemagick \
