@@ -33,6 +33,26 @@ flatpak run com.eveonline.EveOnline
 flatpak run --command=eve-o-run com.eveonline.EveOnline
 ```
 
+## Building and installing locally
+
+For development or testing, you can build and install the Flatpak from source without the repository signing key. Run these commands from the root of a clone of this repository. The version and icon scripts require Python 3, curl, unzip, 7-Zip (`7z`), ImageMagick (`convert`), and icoutils (`wrestool`) on the host.
+
+```bash
+flatpak remote-add --if-not-exists --user flathub https://flathub.org/repo/flathub.flatpakrepo
+flatpak install --user flathub org.flatpak.Builder
+
+python3 ./scripts/versions.py
+cd icons
+bash ./extract_icons.sh
+cd ..
+
+flatpak run org.flatpak.Builder --user --force-clean --disable-rofiles-fuse \
+  --install-deps-from=flathub --default-branch=stable --repo=out --install \
+  build-dir com.eveonline.EveOnline.yml
+```
+
+The final command builds the application, installs its required runtimes and SDK extensions from Flathub, and installs the resulting Flatpak for your user. This is a local build rather than an installation from the project's automatically updated repository.
+
 ## Troubleshooting and logs
 
 The controller captures its lifecycle events, the EVE launcher/UMU output, and
