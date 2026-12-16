@@ -58,7 +58,7 @@ The equivalent terminal command is:
 flatpak run --command=eve-run-internal com.eveonline.EveOnline
 ```
 
-This workaround bypasses the controller and runs the internal launcher directly. The Game Mode configuration uses `PROTON_VERB=waitforexitandrun` when `STEAM_MULTIPLE_XWAYLANDS=1`, instead of the normal Desktop Mode `run` behavior. It has been tested successfully on Steam Deck; Steam Machine behavior has not been independently verified.
+This workaround bypasses the controller and runs the internal launcher directly. The Game Mode configuration uses `PROTON_VERB=waitforexitandrun` when `STEAM_MULTIPLE_XWAYLANDS=1`, instead of the normal Desktop Mode `run` behavior. This workaround has been tested successfully on Steam Deck and is expected to work on Steam Machine as well.
 
 **Limitations:** EVE-O Preview and reopening a closed launcher while clients are still running are not supported by this shortcut. SSO callbacks and multiple-client behavior have not been verified in Game Mode. Continue using the default desktop shortcut for the full controller-managed experience.
 
