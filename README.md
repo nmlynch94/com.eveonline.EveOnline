@@ -33,6 +33,45 @@ flatpak run com.eveonline.EveOnline
 flatpak run --command=eve-o-run com.eveonline.EveOnline
 ```
 
+## Development dependencies on Steam Deck
+
+ImageMagick (`convert`) and icoutils (`icotool` and `wrestool`) are used by the icon-generation tooling. They are not required to run the installed Flatpak.
+
+### Distrobox (recommended)
+
+From Konsole in Desktop Mode, create an Ubuntu container and install the tools without modifying SteamOS's read-only system filesystem:
+
+```bash
+distrobox create --name eve-dev --image docker.io/library/ubuntu:24.04
+distrobox enter eve-dev
+sudo apt update
+sudo apt install -y imagemagick icoutils
+mkdir -p ~/.local/bin
+distrobox-export --bin /usr/bin/convert --export-path ~/.local/bin
+distrobox-export --bin /usr/bin/icotool --export-path ~/.local/bin
+distrobox-export --bin /usr/bin/wrestool --export-path ~/.local/bin
+exit
+```
+
+Ensure the exported commands are on your host's `PATH` (add the export to `~/.bashrc` to persist it in Bash):
+
+```bash
+export PATH="$HOME/.local/bin:$PATH"
+convert --version
+icotool --version
+wrestool --version
+```
+
+### Native SteamOS installation (alternative)
+
+```bash
+sudo steamos-readonly disable
+sudo pacman -S imagemagick icoutils
+sudo steamos-readonly enable
+```
+
+Packages installed directly on SteamOS may be removed by system updates; Distrobox avoids this issue.
+
 ## Troubleshooting and logs
 
 The controller captures its lifecycle events, the EVE launcher/UMU output, and
