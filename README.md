@@ -11,8 +11,8 @@ This project offers a couple advantages over Steam. If these are not appealing t
 3. SSO Support to login via Steam/Epic
 
 # Known Issues
-1. Running in GameMode on a steam deck currently does not work. It works in Desktop Mode.
-2. Even if you manage to launch it in GameMode, the window switcher does not detect launched clients
+1. Steam Game Mode requires the shortcut workaround described below.
+2. EVE-O Preview is not supported when using the Game Mode workaround. Use Desktop Mode if you need EVE-O Preview.
 
 # Installation 
 ### Dependencies
@@ -32,6 +32,35 @@ You can also launch them from the cli:
 flatpak run com.eveonline.EveOnline
 flatpak run --command=eve-o-run com.eveonline.EveOnline
 ```
+
+## Steam Game Mode (Steam Deck / Steam Machine)
+
+If you add EVE Online to Steam as a non-Steam game from the desktop application menu, the generated shortcut uses the top-level `eve-wrapper` by default. This wrapper starts or forwards requests to a persistent D-Bus controller. The controller keeps the Flatpak sandbox alive even if the EVE launcher closes, allowing you to reopen the launcher without closing your running EVE clients. It also allows EVE-O Preview to share the same sandbox.
+
+In Steam Game Mode, the default shortcut may cause Steam to return to the Play button immediately. To work around this, launch the internal EVE script directly instead of going through the controller.
+
+1. In Desktop Mode, add EVE Online to Steam as a non-Steam game.
+2. Open the shortcut's Properties in Steam.
+3. Set the **Target** to `/usr/bin/flatpak` and the **Start In** directory to `/usr/bin`.
+4. Set **Launch Options** to:
+
+   ```bash
+   run --command=eve-run-internal com.eveonline.EveOnline
+   ```
+
+   Alternatively, if the generated launch options already contain `--command=eve-wrapper`, replace it with `--command=eve-run-internal`.
+5. Leave **Force the use of a specific Steam Play compatibility tool** disabled. The Flatpak already bundles Proton and UMU.
+6. Close any existing EVE clients and EVE-O Preview before switching to Game Mode and launching the shortcut.
+
+The equivalent terminal command is:
+
+```bash
+flatpak run --command=eve-run-internal com.eveonline.EveOnline
+```
+
+This workaround bypasses the controller and runs the internal launcher directly. The Game Mode configuration uses `PROTON_VERB=waitforexitandrun` when `STEAM_MULTIPLE_XWAYLANDS=1`, instead of the normal Desktop Mode `run` behavior. It has been tested successfully on Steam Deck; Steam Machine behavior has not been independently verified.
+
+**Limitations:** EVE-O Preview and reopening a closed launcher while clients are still running are not supported by this shortcut. SSO callbacks and multiple-client behavior have not been verified in Game Mode. Continue using the default desktop shortcut for the full controller-managed experience.
 
 ## Development dependencies on Steam Deck
 
