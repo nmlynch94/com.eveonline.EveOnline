@@ -16,11 +16,10 @@ def sha256_file(url):
 
 
 versions = {
-    "eve-o-preview": {
-        "version_placeholder": "EVE_O_PREVIEW_VERSION",
-        # renovate: datasource=github-releases depName=eve-o-preview packageName=proopai/eve-o-preview
-        "version": "8.0.2.36",
-        "url_template": "https://github.com/Proopai/eve-o-preview/releases/download/{version}/Release-{version}-Linux.zip",
+    "naga-preview": {
+        "version_placeholder": "NAGA_PREVIEW_VERSION",
+        "version": "0.14.1",
+        "url_template": "https://github.com/bjardgjallarhorn-code/naga-preview/releases/download/v{version}/NagaPreview-v{version}-linux-x64.tar.gz",
     },
     "umu-launcher": {
         "version_placeholder": "UMU_LAUNCHER_VERSION",
