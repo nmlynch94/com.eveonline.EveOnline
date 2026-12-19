@@ -1,0 +1,6 @@
+#!/bin/sh
+set -eu
+export GDK_BACKEND=x11
+export DOTNET_ROOT=/app/lib/naga-dotnet
+export WINEPREFIX="$HOME/.var/app/com.eveonline.EveOnline/data/staging_prefix"
+exec "$DOTNET_ROOT/bin/dotnet" /app/opt/naga-preview/NagaPreview.dll "$@"
