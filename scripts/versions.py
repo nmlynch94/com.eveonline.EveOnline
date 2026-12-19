@@ -16,11 +16,6 @@ def sha256_file(url):
 
 
 versions = {
-    "naga-preview": {
-        "version_placeholder": "NAGA_PREVIEW_VERSION",
-        "version": "0.14.1",
-        "url_template": "https://github.com/bjardgjallarhorn-code/naga-preview/releases/download/v{version}/NagaPreview-v{version}-linux-x64.tar.gz",
-    },
     "umu-launcher": {
         "version_placeholder": "UMU_LAUNCHER_VERSION",
         # renovate: datasource=github-tags depName=Open-Wine-Components/umu-launcher
