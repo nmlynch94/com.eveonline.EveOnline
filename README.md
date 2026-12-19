@@ -2,30 +2,23 @@
 I am in no way affiliated with CCP and running the launcher through linux is unsupported by them. Any issues should be reported here as tickets. Use at your own risk.  
 
 # What is this?
-EVE Online launcher packaged in a flatpak, configured to work with EVE-O Preview out of the box. Eve-O needs to run in the same prefix as eve, and by default proton doesn't allow two processes to run in the same prefix. This simplifies the setup to work around these issues.
+Experimental Flatpak branch replacing EVE-O Preview with native Linux Naga Preview 0.14.1. The existing controller and preview command are retained for compatibility.
+
+Build locally using the instructions below (do not use the main branch repository installer). Start EVE first, then Naga Preview. If logs are not detected automatically, select the logs folder under the Flatpak staging_prefix/drive_c/users directory in Naga's Performance tab. Test in Desktop Mode with X11/XWayland; Game Mode is unverified.
 
 # Why use this over Steam?
 This project offers a couple advantages over Steam. If these are not appealing to you, then using a Steam approach will likely make more sense for you.
-1. Out-of-the-box EVE-O-Preview configuration with automated updates. No need to use protontricks or rig up a wine command with steam's WinePrefix
+1. Out-of-the-box Naga Preview configuration with automated updates. Native Linux preview, without Wine for the preview process
 2. The ability to reopen the launcher if it closes without needing to kill all clients first
 3. SSO Support to login via Steam/Epic
 
 # Known Issues
 1. Steam Game Mode requires the shortcut workaround described below.
-2. EVE-O Preview is not supported when using the Game Mode workaround. Use Desktop Mode if you need EVE-O Preview.
+2. Naga Preview is not supported when using the Game Mode workaround. Use Desktop Mode if you need Naga Preview.
 
 # Installation 
-### Dependencies
-- wmctrl - This is used by eve-o to switch the focus of the windows on the host. Usually just wmctrl in the package manager.
-- If on an immutable distro like bazzite, you can install via `rpm-ostree install wmctrl`
-
-### Repo (automated updates) - This below command is the only one you need to run to get the launcher running.
-- Open a terminal (konsole, etc)
-- Run 
-```
-curl -fSsL https://raw.githubusercontent.com/nmlynch94/com.eveonline.EveOnline/refs/heads/main/install-eve-online-repo.sh | bash
-```
-Now, you should have an icon in your application menu for both Eve-Online and Eve-O-Preview. Launch Eve Online first to initialize the Wine prefix and Proton. Both shortcuts use the same persistent Flatpak controller, so reopening either application routes the launch into the existing sandbox.
+### Installation
+Use the local build instructions below.
 
 You can also launch them from the cli:
 ```
@@ -35,7 +28,7 @@ flatpak run --command=eve-o-run com.eveonline.EveOnline
 
 ## Steam Game Mode (Steam Deck / Steam Machine)
 
-If you add EVE Online to Steam as a non-Steam game from the desktop application menu, the generated shortcut uses the top-level `eve-wrapper` by default. This wrapper starts or forwards requests to a persistent D-Bus controller. The controller keeps the Flatpak sandbox alive even if the EVE launcher closes, allowing you to reopen the launcher without closing your running EVE clients. It also allows EVE-O Preview to share the same sandbox.
+If you add EVE Online to Steam as a non-Steam game from the desktop application menu, the generated shortcut uses the top-level `eve-wrapper` by default. This wrapper starts or forwards requests to a persistent D-Bus controller. The controller keeps the Flatpak sandbox alive even if the EVE launcher closes, allowing you to reopen the launcher without closing your running EVE clients. It also allows Naga Preview to share the same sandbox.
 
 In Steam Game Mode, the default shortcut may cause Steam to return to the Play button immediately. To work around this, launch the internal EVE script directly instead of going through the controller.
 
@@ -50,7 +43,7 @@ In Steam Game Mode, the default shortcut may cause Steam to return to the Play b
 
    Alternatively, if the generated launch options already contain `--command=eve-wrapper`, replace it with `--command=eve-run-internal`.
 5. Leave **Force the use of a specific Steam Play compatibility tool** disabled. The Flatpak already bundles Proton and UMU.
-6. Close any existing EVE clients and EVE-O Preview before switching to Game Mode and launching the shortcut.
+6. Close any existing EVE clients and Naga Preview before switching to Game Mode and launching the shortcut.
 
 The equivalent terminal command is:
 
@@ -60,7 +53,7 @@ flatpak run --command=eve-run-internal com.eveonline.EveOnline
 
 This workaround bypasses the controller and runs the internal launcher directly. The Game Mode configuration uses `PROTON_VERB=waitforexitandrun` when `STEAM_MULTIPLE_XWAYLANDS=1`, instead of the normal Desktop Mode `run` behavior. This workaround has been tested successfully on Steam Deck and is expected to work on Steam Machine as well.
 
-**Limitations:** EVE-O Preview and reopening a closed launcher while clients are still running are not supported by this shortcut. SSO callbacks and multiple-client behavior have not been verified in Game Mode. Continue using the default desktop shortcut for the full controller-managed experience.
+**Limitations:** Naga Preview and reopening a closed launcher while clients are still running are not supported by this shortcut. SSO callbacks and multiple-client behavior have not been verified in Game Mode. Continue using the default desktop shortcut for the full controller-managed experience.
 
 ## Building and installing locally
 
@@ -124,7 +117,7 @@ Packages installed directly on SteamOS may be removed by system updates; Distrob
 ## Troubleshooting and logs
 
 The controller captures its lifecycle events, the EVE launcher/UMU output, and
-EVE-O Preview stdout and stderr in rotating log files under
+Naga Preview stdout and stderr in rotating log files under
 `~/.var/app/com.eveonline.EveOnline/data/logs/`. Each log is limited to 2 MiB
 with three backups. Startup/forwarding errors are in `controller-startup.log`.
 
