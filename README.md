@@ -2,7 +2,9 @@
 I am in no way affiliated with CCP and running the launcher through linux is unsupported by them. Any issues should be reported here as tickets. Use at your own risk.  
 
 # What is this?
-Experimental Flatpak branch replacing EVE-O Preview with native Linux Naga Preview 0.14.1. The existing controller and preview command are retained for compatibility.
+Experimental Flatpak branch replacing EVE-O Preview with native Linux Naga Preview 0.14.2 (built from pinned upstream source). The existing controller and preview command are retained for compatibility.
+
+The build uses the Freedesktop .NET 10 SDK extension and bundles it for runtime execution. Extension availability and build success are not yet verified. Naga runs natively, not inside the Wine prefix.
 
 Build locally using the instructions below (do not use the main branch repository installer). Start EVE first, then Naga Preview. If logs are not detected automatically, select the logs folder under the Flatpak staging_prefix/drive_c/users directory in Naga's Performance tab. Test in Desktop Mode with X11/XWayland; Game Mode is unverified.
 
