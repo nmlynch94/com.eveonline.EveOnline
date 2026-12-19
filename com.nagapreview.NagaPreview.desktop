@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Naga Preview
+Exec=naga-preview
+Icon=com.nagapreview.NagaPreview
+Categories=Game;
+Terminal=false
