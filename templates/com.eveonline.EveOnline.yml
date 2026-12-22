@@ -38,6 +38,13 @@ finish-args:
   # The controller uses the default, app-scoped filtered session bus.
 
 add-extensions:
+  org.freedesktop.Platform.VulkanLayer.MangoHud:
+    directory: lib/extensions/vulkan/MangoHud
+    version: *runtime-version
+    no-autodownload: true
+    autodelete: false
+    add-ld-path: lib
+
   org.freedesktop.Platform.Compat.i386:
     directory: lib/i386-linux-gnu
     version: *runtime-version
@@ -87,6 +94,7 @@ modules:
       - |
         set -e
         mkdir -p /app/bin
+        mkdir -p /app/lib/extensions/vulkan/MangoHud
         mkdir -p /app/lib/i386-linux-gnu
         mkdir -p /app/lib/i386-linux-gnu/GL
         mkdir -p /app/lib/i386-linux-gnu/dri/intel-vaapi-driver
@@ -224,6 +232,17 @@ modules:
           - type: file
             dest-filename: eve-wrapper
             path: scripts/eve-wrapper.sh
+      - name: mango-poc
+        buildsystem: simple
+        build-commands:
+          - cc -Wall -Wextra -O2 -shared -fPIC eve-mango-poc.c -o libeve-mango-poc.so
+          - install -Dm755 libeve-mango-poc.so /app/lib/libeve-mango-poc.so
+          - install -Dm755 eve-mango-poc.py /app/bin/eve-mango-poc
+        sources:
+          - type: file
+            path: scripts/eve-mango-poc.c
+          - type: file
+            path: scripts/eve-mango-poc.py
       - name: launch-script
         buildsystem: simple
         build-commands:
