@@ -235,12 +235,14 @@ modules:
       - name: mango-poc
         buildsystem: simple
         build-commands:
-          - cc -Wall -Wextra -O2 -shared -fPIC eve-mango-poc.c -o libeve-mango-poc.so
-          - install -Dm755 libeve-mango-poc.so /app/lib/libeve-mango-poc.so
+          - install -Dm755 exefile-poc.sh /app/bin/exefile-poc.sh
+          - install -Dm755 eve-mango-prepare.sh /app/bin/eve-mango-prepare
           - install -Dm755 eve-mango-poc.py /app/bin/eve-mango-poc
         sources:
           - type: file
-            path: scripts/eve-mango-poc.c
+            path: scripts/exefile-poc.sh
+          - type: file
+            path: scripts/eve-mango-prepare.sh
           - type: file
             path: scripts/eve-mango-poc.py
       - name: launch-script
