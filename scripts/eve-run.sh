@@ -69,5 +69,18 @@ if ! [ -d "$WINEPREFIX/drive_c/users/$USER/AppData/Local/eve-online/app-1.9.4" ]
   exit 0
 fi
 
+# Opt-in only: use a fresh session directory for each launcher invocation.
+if [[ "${EVE_MANGO_POC:-0}" == 1 ]]; then
+  poc_root="$XDG_DATA_HOME/eve-mango-poc"
+  mkdir -p "$poc_root"
+  export EVE_MANGO_POC_DIR="$(mktemp -d "$poc_root/session-XXXXXXXX")"
+  install -m 755 /app/lib/libeve-mango-poc.so "$EVE_MANGO_POC_DIR/libeve-mango-poc.so"
+  export LD_PRELOAD="$EVE_MANGO_POC_DIR/libeve-mango-poc.so${LD_PRELOAD:+:$LD_PRELOAD}"
+  export MANGOHUD=1 DXVK_HUD=fps
+  unset MANGOHUD_CONFIG MANGOHUD_FPS_LIMIT MANGOHUD_CONFIGFILE DXVK_FRAME_RATE
+  export XDG_DATA_DIRS="/usr/lib/extensions/vulkan/MangoHud/share:$XDG_DATA_DIRS"
+  echo "EVE MangoHud PoC session: $EVE_MANGO_POC_DIR"
+fi
+
 echo "Game installation detected. Running now..."
 umu-run "$WINEPREFIX/drive_c/users/$USER/AppData/Local/eve-online/app-1.9.4/eve-online.exe"
