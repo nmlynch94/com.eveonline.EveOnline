@@ -28,6 +28,26 @@ else
   cp -r /app/opt/proton/* "$UMU_PROTON_DIR/"
 fi
 
+# Prepare after Proton is copied, before the launcher can spawn clients.
+# Persist target path so a subsequent ordinary launch can restore the original.
+poc_root="$XDG_DATA_HOME/eve-mango-poc"
+mkdir -p "$poc_root"
+if [[ -z "${EVE_MANGO_EXEFILE:-}" && -f "$poc_root/target" ]]; then
+  export EVE_MANGO_EXEFILE="$(cat "$poc_root/target")"
+fi
+if [[ "${EVE_MANGO_POC:-0}" == 1 ]]; then
+  export EVE_MANGO_EXEFILE="${EVE_MANGO_EXEFILE:?Set installed exefile.exe path}"
+  printf '%s\n' "$EVE_MANGO_EXEFILE" > "$poc_root/target"
+  export EVE_MANGO_POC_DIR="$(mktemp -d "$poc_root/session-XXXXXXXX")"
+  # Translate sandbox paths to the paths seen by the nested Steam runtime.
+  export EVE_MANGO_WINE="$PROTONPATH/files/bin/wine"
+  export XDG_DATA_DIRS="/usr/lib/extensions/vulkan/MangoHud/share:$XDG_DATA_DIRS"
+fi
+/app/bin/eve-mango-prepare
+if [[ "${EVE_MANGO_POC:-0}" != 1 ]]; then
+  rm -f "$poc_root/target"
+fi
+
 cd "$XDG_DATA_HOME"
 
 eve_online_setup_exe_url="https://launcher.ccpgames.com/eve-online/release/win32/x64/eve-online-latest+Setup.exe"
@@ -67,19 +87,6 @@ if ! [ -d "$WINEPREFIX/drive_c/users/$USER/AppData/Local/eve-online/app-1.9.4" ]
   rm -rf out/
   umu-run "$WINEPREFIX/drive_c/users/$USER/AppData/Local/eve-online/app-1.9.4/eve-online.exe"
   exit 0
-fi
-
-# Opt-in only: use a fresh session directory for each launcher invocation.
-if [[ "${EVE_MANGO_POC:-0}" == 1 ]]; then
-  poc_root="$XDG_DATA_HOME/eve-mango-poc"
-  mkdir -p "$poc_root"
-  export EVE_MANGO_POC_DIR="$(mktemp -d "$poc_root/session-XXXXXXXX")"
-  install -m 755 /app/lib/libeve-mango-poc.so "$EVE_MANGO_POC_DIR/libeve-mango-poc.so"
-  export LD_PRELOAD="$EVE_MANGO_POC_DIR/libeve-mango-poc.so${LD_PRELOAD:+:$LD_PRELOAD}"
-  export MANGOHUD=1 DXVK_HUD=fps
-  unset MANGOHUD_CONFIG MANGOHUD_FPS_LIMIT MANGOHUD_CONFIGFILE DXVK_FRAME_RATE
-  export XDG_DATA_DIRS="/usr/lib/extensions/vulkan/MangoHud/share:$XDG_DATA_DIRS"
-  echo "EVE MangoHud PoC session: $EVE_MANGO_POC_DIR"
 fi
 
 echo "Game installation detected. Running now..."
