@@ -1,5 +1,6 @@
 #define _GNU_SOURCE
 #include <fcntl.h>
+#include <errno.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <unistd.h>
@@ -18,7 +19,7 @@ __attribute__((constructor)) static void init(void) {
         ssize_t n = write(fd, cfg, sizeof cfg - 1);
         close(fd);
         if (n != sizeof cfg - 1) { unlink(path); return; }
-    } else {
+    } else if (errno != EEXIST) {
         return;
     }
     if (setenv("MANGOHUD_CONFIGFILE", path, 1) == 0)
