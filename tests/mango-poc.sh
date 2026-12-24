@@ -32,11 +32,14 @@ probe() {
 a="$(probe "$tmp/exefile.exe")"
 b="$(probe "$tmp/wine64" 'C:\EVE\bin64\exefile.exe')"
 [[ "$a" != "$b" && -f "$a" && -f "$b" ]]
-grep -qx fps_limit=0 "$a"
-grep -qx fps_limit=0 "$b"
+grep -qx fps_limit=5 "$a"
+grep -qx fps_limit=5 "$b"
 [[ "$(stat -c '%a' "$a")" == 600 ]]
 [[ "$(env -u MANGOHUD_CONFIGFILE EVE_MANGO_POC=0 \
   EVE_MANGO_POC_DIR="$tmp/session" LD_PRELOAD="$tmp/libeve-mango-poc.so" \
   "$tmp/exefile.exe")" == none ]]
 [[ "$(find "$tmp/session" -name '*.conf' | wc -l)" -eq 2 ]]
+printf '60 12\n' > "$tmp/policy.fps"
+c="$(probe "$tmp/exefile.exe")"
+grep -qx fps_limit=12 "$c"
 echo "MangoHud constructor smoke test passed"
