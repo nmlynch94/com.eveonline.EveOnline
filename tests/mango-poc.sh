@@ -32,8 +32,8 @@ probe() {
 a="$(probe "$tmp/exefile.exe")"
 b="$(probe "$tmp/wine64" 'C:\EVE\bin64\exefile.exe')"
 [[ "$a" != "$b" && -f "$a" && -f "$b" ]]
-grep -qx fps_limit=5 "$a"
-grep -qx fps_limit=5 "$b"
+grep -qx fps_limit=1 "$a"
+grep -qx fps_limit=1 "$b"
 [[ "$(stat -c '%a' "$a")" == 600 ]]
 [[ "$(env -u MANGOHUD_CONFIGFILE EVE_MANGO_POC=0 \
   EVE_MANGO_POC_DIR="$tmp/session" LD_PRELOAD="$tmp/libeve-mango-poc.so" \
