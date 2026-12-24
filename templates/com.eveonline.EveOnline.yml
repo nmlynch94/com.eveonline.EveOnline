@@ -41,7 +41,7 @@ add-extensions:
   org.freedesktop.Platform.VulkanLayer.MangoHud:
     directory: lib/extensions/vulkan/MangoHud
     version: *runtime-version
-    no-autodownload: true
+    no-autodownload: false
     autodelete: false
     add-ld-path: lib
 
