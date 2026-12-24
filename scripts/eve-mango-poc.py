@@ -14,14 +14,14 @@ def configs():
 
 def label(p):
     try:
-        return Path("/proc", p.stem, "cmdline").read_bytes().replace(b"\0", b" ").decode(errors="replace")[:180]
+        return Path("/proc", p.stem, "comm").read_text().strip()
     except OSError:
         return "PID not visible in this namespace"
 
 def set_limit(p, fps):
     if not 0 <= fps <= 240:
         raise ValueError("FPS must be 0–240 (0 = unlimited)")
-    # Keep the watched inode; MangoHud reloads on IN_MODIFY.
+    # Keep the watched inode for MangoHud runtime config reload testing.
     with p.open("r+", encoding="utf-8") as f:
         lines = f.read().splitlines()
         lines = [line for line in lines if not line.startswith("fps_limit=")]
