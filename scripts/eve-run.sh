@@ -28,24 +28,22 @@ else
   cp -r /app/opt/proton/* "$UMU_PROTON_DIR/"
 fi
 
-# Prepare after Proton is copied, before the launcher can spawn clients.
-# Persist target path so a subsequent ordinary launch can restore the original.
+# Restore any executable substitution left by the earlier PoC. Never install a
+# replacement executable in this version.
 poc_root="$XDG_DATA_HOME/eve-mango-poc"
-mkdir -p "$poc_root"
-if [[ -z "${EVE_MANGO_EXEFILE:-}" && -f "$poc_root/target" ]]; then
-  export EVE_MANGO_EXEFILE="$(cat "$poc_root/target")"
+if [[ -f "$poc_root/target" || -n "${EVE_MANGO_EXEFILE:-}" ]]; then
+  EVE_MANGO_EXEFILE="${EVE_MANGO_EXEFILE:-$(cat "$poc_root/target")}" /app/bin/eve-mango-prepare
+  rm -f "$poc_root/target"
 fi
 if [[ "${EVE_MANGO_POC:-0}" == 1 ]]; then
-  export EVE_MANGO_EXEFILE="${EVE_MANGO_EXEFILE:?Set installed exefile.exe path}"
-  printf '%s\n' "$EVE_MANGO_EXEFILE" > "$poc_root/target"
+  mkdir -p "$poc_root"
   export EVE_MANGO_POC_DIR="$(mktemp -d "$poc_root/session-XXXXXXXX")"
-  # Translate sandbox paths to the paths seen by the nested Steam runtime.
-  export EVE_MANGO_WINE="$PROTONPATH/files/bin/wine"
+  # /app is not visible inside the nested Steam runtime. Stage the library
+  # alongside the session configs in writable app data before starting UMU.
+  install -m644 /app/lib/libeve-mango-poc.so "$EVE_MANGO_POC_DIR/libeve-mango-poc.so"
+  export LD_PRELOAD="$EVE_MANGO_POC_DIR/libeve-mango-poc.so${LD_PRELOAD:+:$LD_PRELOAD}"
   export XDG_DATA_DIRS="/usr/lib/extensions/vulkan/MangoHud/share:$XDG_DATA_DIRS"
-fi
-/app/bin/eve-mango-prepare
-if [[ "${EVE_MANGO_POC:-0}" != 1 ]]; then
-  rm -f "$poc_root/target"
+  echo "[eve-mango-poc] session=$EVE_MANGO_POC_DIR (constructor enabled)"
 fi
 
 cd "$XDG_DATA_HOME"
