@@ -27,12 +27,13 @@ curl -fSsL https://raw.githubusercontent.com/nmlynch94/com.eveonline.EveOnline/r
 ```
 The installer also installs the matching MangoHud Vulkan extension from Flathub in the same user installation, so automatic foreground/background FPS limiting works without an additional installation command.
 
-Now, you should have an icon in your application menu for both Eve-Online and Eve-O-Preview. Launch Eve Online first to initialize the Wine prefix and Proton. Both shortcuts use the same persistent Flatpak controller, so reopening either application routes the launch into the existing sandbox.
+Your application menu should now contain EVE Online, EVE O Preview, and EVE FPS Settings. Launch EVE Online first to initialize the Wine prefix and Proton. The game and preview shortcuts use the same persistent Flatpak controller. EVE FPS Settings opens the foreground/background FPS configuration directly, whether or not the game is running. Changes apply to running clients and are saved for future launches.
 
 You can also launch them from the cli:
 ```
 flatpak run com.eveonline.EveOnline
 flatpak run --command=eve-o-run com.eveonline.EveOnline
+flatpak run --command=eve-mango-poc com.eveonline.EveOnline
 ```
 
 ## Steam Game Mode (Steam Deck / Steam Machine)
