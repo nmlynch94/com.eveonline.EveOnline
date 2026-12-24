@@ -1,0 +1,12 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=EVE FPS Settings
+GenericName=Frame Rate Settings
+Comment=Configure foreground and background FPS limits for EVE Online
+Icon=com.eveonline.EveOnline
+Terminal=false
+Exec=eve-mango-poc
+Categories=Game;
+Keywords=FPS;Frame rate;MangoHud;EVE;
+StartupNotify=false

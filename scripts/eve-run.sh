@@ -28,6 +28,60 @@ else
   cp -r /app/opt/proton/* "$UMU_PROTON_DIR/"
 fi
 
+# Restore any executable substitution left by the earlier PoC. Never install a
+# replacement executable in this version.
+poc_root="$XDG_DATA_HOME/eve-mango-poc"
+if [[ -f "$poc_root/target" || -n "${EVE_MANGO_EXEFILE:-}" ]]; then
+  EVE_MANGO_EXEFILE="${EVE_MANGO_EXEFILE:-$(cat "$poc_root/target")}" /app/bin/eve-mango-prepare
+  rm -f "$poc_root/target"
+fi
+export EVE_MANGO_POC="${EVE_MANGO_POC:-1}"
+# If the matching Vulkan layer is unavailable, launch normally instead.
+if [[ "$EVE_MANGO_POC" == 1 ]] &&
+   ! compgen -G "/app/lib/extensions/vulkan/MangoHud/share/vulkan/implicit_layer.d/*.json" >/dev/null &&
+   ! compgen -G "/usr/lib/extensions/vulkan/MangoHud/share/vulkan/implicit_layer.d/*.json" >/dev/null; then
+  echo "[eve-mango-poc] MangoHud extension is missing; starting without the FPS limiter" >&2
+  export EVE_MANGO_POC=0
+fi
+if [[ "$EVE_MANGO_POC" == 1 ]]; then
+  mkdir -p "$poc_root"
+  export EVE_MANGO_POC_DIR="$(mktemp -d "$poc_root/session-XXXXXXXX")"
+  # /app is not visible inside the nested Steam runtime. Stage the library
+  # alongside the session configs in writable app data before starting UMU.
+  install -m644 /app/lib/libeve-mango-poc.so "$EVE_MANGO_POC_DIR/libeve-mango-poc.so"
+  # Mark this session live even before any client is launched.
+  exec {poc_lease_fd}>"$EVE_MANGO_POC_DIR/launcher.lock"
+  flock -x "$poc_lease_fd"
+  # The watcher runs on the host to resolve PIDs in all Flatpak namespaces.
+  # A single root-level lock prevents duplicate watchers on subsequent launches.
+  install -m644 /app/bin/eve-mango-poc "$EVE_MANGO_POC_DIR/fps-watch.py"
+  (
+    exec {poc_lease_fd}>&-
+    flatpak-spawn --host --env="DISPLAY=${DISPLAY:-}" python3 \
+      "$EVE_MANGO_POC_DIR/fps-watch.py" --watch "$poc_root"
+  ) &
+  # Do not start clients at 1 FPS if the host watcher could not be launched.
+  watcher_ready=0
+  for attempt in {1..30}; do
+    if [[ -f "$poc_root/watcher.lock" ]] && ! flock -n "$poc_root/watcher.lock" true; then
+      watcher_ready=1
+      break
+    fi
+    sleep 0.1
+  done
+  if [[ "$watcher_ready" == 1 ]]; then
+    # Activation needs to be inherited before Proton initializes its Vulkan layer.
+    export MANGOHUD=1 DXVK_HUD=fps
+    export XDG_DATA_DIRS="/app/lib/extensions/vulkan/MangoHud/share:/usr/lib/extensions/vulkan/MangoHud/share:$XDG_DATA_DIRS"
+    export LD_PRELOAD="$EVE_MANGO_POC_DIR/libeve-mango-poc.so${LD_PRELOAD:+:$LD_PRELOAD}"
+    echo "[eve-mango-poc] session=$EVE_MANGO_POC_DIR (FPS limiter enabled)"
+  else
+    echo "[eve-mango-poc] host watcher unavailable; starting without the FPS limiter" >&2
+    export EVE_MANGO_POC=0
+    exec {poc_lease_fd}>&-
+  fi
+fi
+
 cd "$XDG_DATA_HOME"
 
 eve_online_setup_exe_url="https://launcher.ccpgames.com/eve-online/release/win32/x64/eve-online-latest+Setup.exe"

@@ -25,12 +25,15 @@ This project offers a couple advantages over Steam. If these are not appealing t
 ```
 curl -fSsL https://raw.githubusercontent.com/nmlynch94/com.eveonline.EveOnline/refs/heads/main/install-eve-online-repo.sh | bash
 ```
-Now, you should have an icon in your application menu for both Eve-Online and Eve-O-Preview. Launch Eve Online first to initialize the Wine prefix and Proton. Both shortcuts use the same persistent Flatpak controller, so reopening either application routes the launch into the existing sandbox.
+The installer also installs the matching MangoHud Vulkan extension from Flathub in the same user installation, so automatic foreground/background FPS limiting works without an additional installation command.
+
+Your application menu should now contain EVE Online, EVE O Preview, and EVE FPS Settings. Launch EVE Online first to initialize the Wine prefix and Proton. The game and preview shortcuts use the same persistent Flatpak controller. EVE FPS Settings opens the foreground/background FPS configuration directly, whether or not the game is running. Changes apply to running clients and are saved for future launches.
 
 You can also launch them from the cli:
 ```
 flatpak run com.eveonline.EveOnline
 flatpak run --command=eve-o-run com.eveonline.EveOnline
+flatpak run --command=eve-mango-poc com.eveonline.EveOnline
 ```
 
 ## Steam Game Mode (Steam Deck / Steam Machine)
@@ -68,7 +71,8 @@ For development or testing, you can build and install the Flatpak from source wi
 
 ```bash
 flatpak remote-add --if-not-exists --user flathub https://flathub.org/repo/flathub.flatpakrepo
-flatpak install --user flathub org.flatpak.Builder
+flatpak install --user flathub org.flatpak.Builder \
+  org.freedesktop.Platform.VulkanLayer.MangoHud//26.08
 
 python3 ./scripts/versions.py
 cd icons

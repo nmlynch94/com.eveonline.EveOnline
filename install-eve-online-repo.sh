@@ -16,7 +16,8 @@ flatpak remote-add --user --if-not-exists EveOnline https://nmlynch94.github.io/
 flatpak install --user -y --noninteractive flathub \
     org.freedesktop.Platform//${FREEDESKTOP_VERSION} \
     org.freedesktop.Platform.Compat.i386/x86_64/${FREEDESKTOP_VERSION} \
-    org.freedesktop.Platform.GL32.default/x86_64/${FREEDESKTOP_VERSION}
+    org.freedesktop.Platform.GL32.default/x86_64/${FREEDESKTOP_VERSION} \
+    org.freedesktop.Platform.VulkanLayer.MangoHud/x86_64/${FREEDESKTOP_VERSION}
 
 if [[ ${HAS_NVIDIA} -eq 1 ]]; then
     flatpak install --user -y --noninteractive flathub \
