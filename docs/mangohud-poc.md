@@ -24,6 +24,8 @@ executable-wrapper build, the migration helper restores the original PE.
 
 ## FPS settings
 
+Open **EVE FPS Settings** from the desktop application menu, or run:
+
 ```sh
 flatpak run --command=eve-mango-poc com.eveonline.EveOnline
 ```
