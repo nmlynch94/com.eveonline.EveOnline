@@ -54,10 +54,29 @@ static int is_eve_client(void)
         && is_client(next);
 }
 
-static int make_config(const char *path)
+static int background_fps(const char *dir)
 {
-    static const char config[] =
-        "fps_limit=0\nfps_only\nshow_fps_limit\nposition=bottom-left\n";
+    char path[4096];
+    int n = snprintf(path, sizeof(path), "%s/../policy.fps", dir);
+    int foreground, background = 5;
+    if (n < 0 || (size_t)n >= sizeof(path))
+        return background;
+    FILE *f = fopen(path, "r");
+    if (!f)
+        return background;
+    int parsed = fscanf(f, "%d %d", &foreground, &background);
+    fclose(f);
+    return parsed == 2 && foreground >= 0 && foreground <= 240 &&
+           background >= 0 && background <= 240 ? background : 5;
+}
+
+static int make_config(const char *path, int fps)
+{
+    char config[128];
+    int length = snprintf(config, sizeof(config),
+        "fps_limit=%d\nfps_only\nshow_fps_limit\nposition=bottom-left\n", fps);
+    if (length < 0 || (size_t)length >= sizeof(config))
+        return 0;
     int fd = open(path, O_WRONLY | O_CREAT | O_EXCL | O_CLOEXEC | O_NOFOLLOW, 0600);
     if (fd < 0) {
         /* Preserve the active limiter on a second exec of the same PID. */
@@ -66,8 +85,8 @@ static int make_config(const char *path)
             S_ISREG(st.st_mode) && st.st_uid == getuid();
     }
     size_t offset = 0;
-    while (offset < sizeof(config) - 1) {
-        ssize_t n = write(fd, config + offset, sizeof(config) - 1 - offset);
+    while (offset < (size_t)length) {
+        ssize_t n = write(fd, config + offset, (size_t)length - offset);
         if (n < 0 && errno == EINTR)
             continue;
         if (n <= 0)
@@ -75,7 +94,7 @@ static int make_config(const char *path)
         offset += (size_t)n;
     }
     int closed = close(fd);
-    if (offset != sizeof(config) - 1 || closed != 0) {
+    if (offset != (size_t)length || closed != 0) {
         unlink(path);
         return 0;
     }
@@ -95,7 +114,7 @@ static void eve_mango_init(void)
 
     char path[4096];
     int n = snprintf(path, sizeof(path), "%s/%ld.conf", dir, (long)getpid());
-    if (n < 0 || (size_t)n >= sizeof(path) || !make_config(path)) {
+    if (n < 0 || (size_t)n >= sizeof(path) || !make_config(path, background_fps(dir))) {
         fprintf(stderr, "[eve-mango-poc] pid=%ld cannot initialize config\n", (long)getpid());
         return;
     }
