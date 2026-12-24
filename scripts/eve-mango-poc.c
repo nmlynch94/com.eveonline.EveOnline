@@ -6,12 +6,6 @@
 #include <string.h>
 #include <strings.h>
 #include <sys/stat.h>
-#include <sys/prctl.h>
-
-/* Linux UAPI value since 6.4; older build headers may omit it. */
-#ifndef PR_SET_MEMORY_MERGE
-#define PR_SET_MEMORY_MERGE 67
-#endif
 #include <unistd.h>
 
 static const char *basename_any(const char *path)
@@ -64,7 +58,7 @@ static int background_fps(const char *dir)
 {
     char path[4096];
     int n = snprintf(path, sizeof(path), "%s/../policy.fps", dir);
-    int foreground, background = 5;
+    int foreground, background = 1;
     if (n < 0 || (size_t)n >= sizeof(path))
         return background;
     FILE *f = fopen(path, "r");
@@ -73,7 +67,7 @@ static int background_fps(const char *dir)
     int parsed = fscanf(f, "%d %d", &foreground, &background);
     fclose(f);
     return parsed == 2 && foreground >= 0 && foreground <= 240 &&
-           background >= 0 && background <= 240 ? background : 5;
+           background >= 0 && background <= 240 ? background : 1;
 }
 
 static int make_config(const char *path, int fps)
@@ -113,27 +107,10 @@ static int enabled(const char *name)
     return value && strcmp(value, "1") == 0;
 }
 
-static void enable_ksm(void)
-{
-    if (prctl(PR_SET_MEMORY_MERGE, 1UL, 0UL, 0UL, 0UL) == 0)
-        fprintf(stderr, "[eve-ksm] pid=%ld memory merging enabled\n", (long)getpid());
-    else
-        fprintf(stderr, "[eve-ksm] pid=%ld PR_SET_MEMORY_MERGE failed: %s\n",
-                (long)getpid(), strerror(errno));
-}
-
 __attribute__((constructor))
 static void eve_mango_init(void)
 {
-    int mango = enabled("EVE_MANGO_POC");
-    int ksm = enabled("EVE_KSM");
-    if ((!mango && !ksm) || !is_eve_client())
-        return;
-
-    /* No global KSM changes. Unsupported/blocked kernels fail open. */
-    if (ksm)
-        enable_ksm();
-    if (!mango)
+    if (!enabled("EVE_MANGO_POC") || !is_eve_client())
         return;
 
     const char *dir = getenv("EVE_MANGO_POC_DIR");
