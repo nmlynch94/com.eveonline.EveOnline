@@ -41,8 +41,21 @@ if [[ "${EVE_MANGO_POC:-0}" == 1 ]]; then
   # /app is not visible inside the nested Steam runtime. Stage the library
   # alongside the session configs in writable app data before starting UMU.
   install -m644 /app/lib/libeve-mango-poc.so "$EVE_MANGO_POC_DIR/libeve-mango-poc.so"
+  # Mark this session live even before any client is launched.
+  exec {poc_lease_fd}>"$EVE_MANGO_POC_DIR/launcher.lock"
+  flock -x "$poc_lease_fd"
+  # The watcher runs on the host to resolve PIDs in all Flatpak namespaces.
+  # A single root-level lock prevents duplicate watchers on subsequent launches.
+  install -m644 /app/bin/eve-mango-poc "$EVE_MANGO_POC_DIR/fps-watch.py"
+  (
+    exec {poc_lease_fd}>&-
+    flatpak-spawn --host --env="DISPLAY=${DISPLAY:-}" python3 \
+      "$EVE_MANGO_POC_DIR/fps-watch.py" --watch "$poc_root"
+  ) &
   export LD_PRELOAD="$EVE_MANGO_POC_DIR/libeve-mango-poc.so${LD_PRELOAD:+:$LD_PRELOAD}"
-  export XDG_DATA_DIRS="/usr/lib/extensions/vulkan/MangoHud/share:$XDG_DATA_DIRS"
+  # Activation needs to be inherited before Proton initializes its Vulkan layer.
+  export MANGOHUD=1 DXVK_HUD=fps
+  export XDG_DATA_DIRS="/app/lib/extensions/vulkan/MangoHud/share:/usr/lib/extensions/vulkan/MangoHud/share:$XDG_DATA_DIRS"
   echo "[eve-mango-poc] session=$EVE_MANGO_POC_DIR (constructor enabled)"
 fi
 
