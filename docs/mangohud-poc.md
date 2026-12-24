@@ -1,26 +1,68 @@
 # Per-client FPS experiment (draft)
 
-No custom native library or LD_PRELOAD. Based on the Jagex Flatpak's RuneLite.exe shell script precedent. The Flatpak packages a shell wrapper at build time; eve-run-internal installs it at runtime before starting the launcher, preserving the original PE next to it.
+This version replaces executable substitution with an opt-in native 64-bit
+library, libeve-mango-poc.so. It exports no libc interposition symbols. Its
+constructor checks the command line (only argv[0], or argv[1] when argv[0] is
+a Wine loader) for the exact exefile.exe basename, including Windows paths.
+Other processes are untouched. It uses normal setenv/unsetenv and getpid(),
+writes a mode-0600 config inside a private launch session directory, and logs
+the assigned path. It does not change the PE or hook setenv/execve.
 
-Close all EVE clients and controller instances before enabling or disabling. Locate the installed client from inside the Flatpak:
-```sh
-flatpak run --command=sh com.eveonline.EveOnline -c 'find "$WINEPREFIX" "$XDG_DATA_HOME" "$HOME/Games" -iname exefile.exe 2>/dev/null'
-```
-Choose the actual client path (not a cache or installer). Launch:
-```sh
-flatpak run --env=EVE_MANGO_POC=1 --env=EVE_MANGO_EXEFILE=/actual/path/exefile.exe com.eveonline.EveOnline
-```
-Install the matching MangoHud extension if available. If the controller was already running it may not inherit the opt-in environment; stop it first. The internal launcher also supports this experiment.
+## Launch
 
-The wrapper creates a unique config named after its shell PID, exports MANGOHUD_CONFIGFILE, MANGOHUD=1 and DXVK_HUD=fps, then execs the existing Proton Wine loader with the original executable and arguments. No nested UMU launch. PID is a launch identifier until verified against the actual Wine client PID.
+Close all clients and the existing D-Bus controller before changing the
+opt-in environment. Install the matching MangoHud extension if necessary.
+Build/install this branch as usual, then launch:
+
+```sh
+flatpak run --env=EVE_MANGO_POC=1 com.eveonline.EveOnline
+```
+
+No EVE_MANGO_EXEFILE is required. If you tested the old shell-wrapper build,
+the stored target path is used to restore the original PE before launch.
+If the launcher updated the target and left a backup, inspect that manually.
+
+The internal launcher stages the native library in the private session
+directory under XDG_DATA_HOME, because /app is not visible inside the nested
+Steam runtime. It prepends it to any existing LD_PRELOAD. The constructor
+sets MANGOHUD_CONFIGFILE, MANGOHUD=1 and DXVK_HUD=fps for matching clients
+only, and removes fixed environment FPS/config overrides. Default config
+has fps_limit=0 (unlimited).
+
+## Test
 
 ```sh
 flatpak run --command=eve-mango-poc com.eveonline.EveOnline --list
 flatpak run --command=eve-mango-poc com.eveonline.EveOnline
 flatpak run --command=eve-mango-poc com.eveonline.EveOnline --set SESSION PID 15
 ```
-Zenity UI or CLI. Config entries may be stale; labels are best effort across PID namespaces. Verify using DX11 and DXVK HUD. Set two clients to 10 and 25 FPS, swap limits, then set one to 0. Disable competing game/Gamescope caps. Repeat in Desktop and Game Mode.
 
-Rollback: close all clients/controller and run normally without EVE_MANGO_POC. The stored target path is used to restore the original if the wrapper marker is present. If a launcher update overwrites the wrapper while a backup exists, inspect both files manually; the helper refuses to overwrite the backup. Do not run launcher repair or update while experimenting. 
+Use DX11 and disable competing game/Gamescope FPS caps. Start two clients and
+confirm two distinct config files and the MangoHud/DXVK FPS overlays. Set the
+first to 10 and the second to 25, swap the limits, then set one to 0.
+Observe whether they change automatically without restart. If not, try
+MangoHud's manual reload shortcut (Left Shift+F4) in the affected client.
+The UI writes in place rather than replacing the watched inode.
 
-Unverified: Wine may not execute a shell script for EVE's particular launch API, launcher integrity checks may reject substitution, the nested runtime may see different paths for the config directory or Wine loader, and Wine may spawn a different PID or lose the environment. The original PE filename changes, which may affect game behavior. This is not a claim of EULA compliance. No Flatpak build or game runtime test has been performed. Explicit path selection is intentional for this first test, rather than guessing an installation location.
+Check the controller launcher log for [eve-mango-poc] pid=... config=...
+(or terminal output when using the internal launcher directly). If no
+client config appears, check for loader warnings, whether pressure-vessel
+preserves LD_PRELOAD and the session path, and Wine's initial argv layout.
+If you can see the client PID, /proc/PID/maps can confirm the library is
+mapped. Do not use /proc/PID/environ as proof of constructor setenv: Linux
+normally exposes the initial environment block, not later libc changes.
+Session PIDs are namespace-local; UI process labels are best effort.
+
+Disable by closing clients/controller and relaunching without EVE_MANGO_POC.
+Old session files are retained for diagnostics.
+
+## Limitations
+
+This is a 64-bit PoC; a 32-bit loader may ignore the library with a wrong ELF
+class warning. Wine may initialize with a different argv layout, or the
+nested runtime may strip/remap the preload/config path. Constructor timing
+relative to Vulkan initialization and automatic FPS reload are unverified in
+the actual game. If the constructor runs too early to identify the client,
+do not silently broaden it to match unrelated Wine processes. No Flatpak or
+EVE runtime verification has been performed, and this is not a claim of EULA
+compliance.
