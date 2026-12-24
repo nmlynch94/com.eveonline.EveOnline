@@ -11,7 +11,7 @@ import subprocess
 import tempfile
 import time
 
-DEFAULT = (30, 5)
+DEFAULT = (30, 1)
 GRACE = 15
 POLL = 0.25
 ROOT = Path(os.environ.get("XDG_DATA_HOME", Path.home() / ".local/share")) / "eve-mango-poc"
@@ -219,6 +219,14 @@ def selected_config(live, focus):
     return matches[0] if len(matches) == 1 else None
 
 
+def client_caps(live, focus_pid, focus_available, fg, bg):
+    focused = selected_config(live, focus_pid)
+    # Missing X server or ambiguous namespace PID must not freeze every
+    # client at the 1 FPS background default.
+    fallback = not focus_available or (focus_pid is not None and focused is None)
+    return focused, {p: fg if p == focused or fallback else bg for p in live}
+
+
 def watch(root):
     root = root.resolve()
     root.mkdir(parents=True, exist_ok=True)
@@ -248,14 +256,15 @@ def watch(root):
                 try:
                     x = XFocus()
                 except OSError as e:
-                    print(f"[eve-mango-poc] {e}; using background FPS", flush=True)
+                    print(f"[eve-mango-poc] {e}; using foreground FPS until focus tracking is available", flush=True)
                     next_connect = now + 15
-            focused = selected_config(live, x.focused() if x else None)
+            focus_pid = x.focused() if x else None
             fg, bg = policy(root)
+            focused, caps = client_caps(live, focus_pid, x is not None, fg, bg)
             rows = []
             # Do not promote a new window until the old foreground is demoted.
             for p, (host_pid, pid) in sorted(live.items(), key=lambda item: item[0] == focused):
-                limit = fg if p == focused else bg
+                limit = caps[p]
                 try:
                     set_limit(p, limit)
                 except OSError:
